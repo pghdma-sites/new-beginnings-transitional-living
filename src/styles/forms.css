@@ -50,7 +50,17 @@
 /* Notes, verification, status */
 .form .privacy-note { max-width: 60ch; color: var(--slate-600); font-size: var(--form-help-size); line-height: 1.5; }
 .form .privacy-note a { color: var(--blue-700); font-weight: var(--weight-semibold); text-decoration: underline; }
-.form .verification { display: grid; min-width: 0; }
+.form .verification {
+  /* Invisible Turnstile lives here. Keep the widget in the DOM but out of the
+     form's grid flow, or its empty box leaves a hole above the submit button.
+     Same pattern as the AM Solutions form. */
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
 .form .cf-turnstile { width: 100%; max-width: 20rem; min-height: 65px; }
 .form .trap { position: absolute; left: -9999px; }
 .form button:disabled { cursor: wait; opacity: .72; }
