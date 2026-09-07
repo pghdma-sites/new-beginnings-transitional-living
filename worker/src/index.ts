@@ -5,6 +5,10 @@
 // forwards the request to the established Step By Step delivery service. The
 // Turnstile token is passed through unchanged and is verified by that service.
 
+interface Env {
+	DELIVERY: Fetcher;
+}
+
 const DELIVERY_ENDPOINT = 'https://sbs-contact.pghdma.workers.dev/api/contact';
 const DELIVERY_ORIGIN = 'https://stepbystepsupport.net';
 const PHONE = '412-628-0403';
@@ -254,7 +258,7 @@ async function readBody(request: Request): Promise<Record<string, unknown>> {
 	throw new Error('Unsupported content type');
 }
 
-async function handleContact(request: Request, origin: string): Promise<Response> {
+async function handleContact(request: Request, origin: string, env: Env): Promise<Response> {
 	let body: Record<string, unknown>;
 	try {
 		body = await readBody(request);
@@ -293,7 +297,8 @@ async function handleContact(request: Request, origin: string): Promise<Response
 
 	let downstream: Response;
 	try {
-		downstream = await fetch(DELIVERY_ENDPOINT, {
+		// Service binding, not a public fetch: see wrangler.toml.
+		downstream = await env.DELIVERY.fetch(DELIVERY_ENDPOINT, {
 			method: 'POST',
 			headers: {
 				'Content-Type': 'application/json',
@@ -309,6 +314,9 @@ async function handleContact(request: Request, origin: string): Promise<Response
 	}
 
 	if (!downstream.ok) {
+		// Log what the delivery worker actually said; the visitor only sees the
+		// generic message below, so without this a failure is invisible.
+		console.log('delivery worker rejected', downstream.status, (await downstream.text()).slice(0, 300));
 		let message = `We could not send your message. Please call ${PHONE} or email ${EMAIL}.`;
 		if (downstream.status === 403) {
 			message = 'The security check expired or could not be verified. Please complete it again.';
@@ -324,7 +332,7 @@ async function handleContact(request: Request, origin: string): Promise<Response
 }
 
 export default {
-	async fetch(request: Request): Promise<Response> {
+	async fetch(request: Request, env: Env): Promise<Response> {
 		const origin = request.headers.get('Origin') || '';
 
 		if (!isAllowedOrigin(origin)) {
@@ -343,6 +351,6 @@ export default {
 			return json({ success: false, message: 'Not found.' }, 404, origin);
 		}
 
-		return handleContact(request, origin);
+		return handleContact(request, origin, env);
 	},
 };

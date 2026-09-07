@@ -2,3 +2,10 @@ name = "nbts-contact"
 main = "src/index.ts"
 compatibility_date = "2026-08-22"
 workers_dev = true
+
+# Worker-to-worker delivery. A plain fetch() to sbs-contact.pghdma.workers.dev
+# fails with Cloudflare error 1042 (same-zone Worker fetch is unsupported), so
+# the hand-off goes over a service binding instead.
+[[services]]
+binding = "DELIVERY"
+service = "sbs-contact"
