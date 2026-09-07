@@ -268,7 +268,7 @@ const steps = ['About you', 'Housing', 'The applicant', 'Details', 'Send'];
       }
       const formData = new FormData(form);
       if (!formData.get('cf-turnstile-response')) {
-        setStatus('Please complete the security check before sending.', 'error');
+        setStatus('Verifying, one moment. Please try again in a few seconds.', 'error');
         return;
       }
       const payload = Object.fromEntries(formData.entries()) as Record<string, FormDataEntryValue>;

@@ -49,7 +49,6 @@ const buttonLabel = 'Send Message';
     <p class="privacy-note">Please don’t send medical records, diagnoses, medication details, Social Security numbers, or other sensitive information. <a href="/privacy/">Read the privacy policy.</a></p>
 
     <div class="verification">
-      <p>Security Check</p>
       <div class="cf-turnstile" data-turnstile-widget data-sitekey="0x4AAAAAADr9GhJthRcT4-R1"></div>
     </div>
 
@@ -106,7 +105,7 @@ const buttonLabel = 'Send Message';
 
       const formData = new FormData(form);
       if (!formData.get('cf-turnstile-response')) {
-        setStatus('Please complete the security check before sending your message.', 'error');
+        setStatus('Verifying, one moment. Please try again in a few seconds.', 'error');
         return;
       }
 
