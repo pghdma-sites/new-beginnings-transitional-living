@@ -1,6 +1,7 @@
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import icon from 'astro-icon';
+import { withLastmod } from './scripts/sitemap-lastmod.mjs';
 
 export default defineConfig({
   site: 'https://newbeginningspgh.org',
@@ -10,6 +11,7 @@ export default defineConfig({
   integrations: [
     icon({ include: { lucide: ['*'] } }),
     sitemap({
+      serialize: withLastmod,
       filter: (page) => ![
         '/board/',
         '/mens-housing/',
